@@ -68,9 +68,8 @@
       </div>
     </div>
 
-    <div class="row segs">
-      <div class="seg" id="seg-size" role="tablist" aria-label="크기"></div>
-      <div class="seg" id="seg-diff" role="tablist" aria-label="난이도"></div>
+    <div class="row">
+      <div class="seg" id="seg-level" role="tablist" aria-label="난이도"></div>
     </div>
 
     <main class="board-card" id="board-card">
@@ -109,12 +108,10 @@
     </div>
 
     <nav class="toolbar">
-      <button class="tool" id="t-undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>되돌리기</span></button>
-      <button class="tool" id="t-redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>다시</span></button>
-      <button class="tool" id="t-hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><span>힌트</span></button>
-      <button class="tool" id="t-cross"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg><span>X 채우기</span></button>
-      <button class="tool" id="t-reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>초기화</span></button>
-      <button class="tool" id="t-reveal"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="reveal-label">정답 보기</span></button>
+      <button class="tool" id="t-undo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="tool" id="t-hint" aria-label="힌트" title="힌트 (H)"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+      <button class="tool" id="t-reset" aria-label="초기화" title="초기화"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button class="tool" id="t-reveal" aria-label="정답 보기" title="정답 보기"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </nav>
 
     <footer class="credit">Created by Choi-Hyunyoung with Claude.</footer>
@@ -157,7 +154,7 @@
         <div class="fine-only"><kbd>휠 · + / −</kbd><span>확대 / 축소 (0: 원래대로)</span></div>
         <div class="fine-only"><kbd>가운데 버튼 드래그</kbd><span>확대한 판 이동</span></div>
         <div class="touch-only"><kbd>선 / X 버튼</kbd><span>탭으로 그릴 것을 전환</span></div>
-        <div class="fine-only"><kbd>Ctrl+Z / Ctrl+Y</kbd><span>되돌리기 / 다시</span></div>
+        <div class="fine-only"><kbd>Ctrl+Z · H</kbd><span>되돌리기 · 힌트</span></div>
         <div class="fine-only"><kbd>N · D · S</kbd><span>새 게임 · 다크 모드 · 통계</span></div>
         <div><kbd>공유 버튼</kbd><span>친구에게 같은 퍼즐 보내기</span></div>
         <div><kbd>💡 힌트</kbd><span>막힐 때 한 칸씩 (쓴 판은 최고 기록 제외)</span></div>
@@ -174,7 +171,7 @@
       <div class="daily-box" id="stat-daily"></div>
       <div class="tiles" id="stat-tiles"></div>
       <div class="seg tabs" id="seg-stab">
-        <button data-tab="0" class="on">크기·난이도별</button>
+        <button data-tab="0" class="on">난이도별</button>
         <button data-tab="1">최근 기록</button>
       </div>
       <div id="stat-body"></div>

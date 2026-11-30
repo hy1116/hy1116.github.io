@@ -11,6 +11,7 @@ const LEVELS = {
   '쉬움': { R: 6, C: 6, T: 7, deep: 0 },      // 기본 규칙만으로 풀림
   '보통': { R: 8, C: 8, T: 12, deep: 1 },     // 가끔 '이렇게 두면 모순' 추론이 필요
   '어려움': { R: 10, C: 10, T: 19, deep: 2 }, // 그런 추론이 여러 번 필요
+  '전문가': { R: 12, C: 12, T: 28, deep: 2, want: 14 },   // 그런 추론이 아주 많이 필요
 };
 
 const U = 0, TENT = 1, GRASS = 2;             // 칸 상태 (나무 칸은 따로 표시)
@@ -160,7 +161,7 @@ function isSolved(P, st) {
 
 /* 퍼즐 만들기: 텐트를 서로 안 붙게 흩뿌리고, 텐트마다 옆에 나무를 하나 심은 뒤
  * 난이도에 맞는 추론만으로 끝까지 풀리는 퍼즐이 나올 때까지 다시 만든다. */
-function generatePuzzle(R, C, T, deep, rand = Math.random, maxTries = 4000) {
+function generatePuzzle(R, C, T, deep, rand = Math.random, maxTries = 4000, want = null) {
   const n = R * C, { orth, all } = neighbors(R, C);
   let best = null;
   for (let tries = 1; tries <= maxTries; tries++) {
@@ -183,7 +184,7 @@ function generatePuzzle(R, C, T, deep, rand = Math.random, maxTries = 4000) {
     const P = { R, C, tree, rows, cols };
     const res = solve(P, deep);
     if (!res.solved) continue;
-    const wantDeep = deep >= 2 ? 2 : 0;
+    const wantDeep = want ?? (deep >= 2 ? 2 : 0);
     const out = { R, C, tree: Array.from(tree), rows, cols, solution: Array.from(res.st), tries, deepUsed: res.deepUsed };
     if (res.deepUsed >= wantDeep) return out;
     if (!best || res.deepUsed > best.deepUsed) best = out;    // 어려운 조건을 못 채우면 가장 어려운 것
@@ -210,7 +211,7 @@ function seedRandom(seed) {
 
 function levelPuzzle(level, seed = null) {
   const L = LEVELS[level];
-  return generatePuzzle(L.R, L.C, L.T, L.deep, seed ? seedRandom(seed) : Math.random);
+  return generatePuzzle(L.R, L.C, L.T, L.deep, seed ? seedRandom(seed) : Math.random, 4000, L.want);
 }
 
 /* ───────── 공유 링크용 퍼즐 코드 ─────────

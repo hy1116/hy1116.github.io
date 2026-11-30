@@ -4,6 +4,15 @@
 const EMPTY = 0, LINE = 1, CROSS = 2;
 const SIZES = [5, 7, 10, 12];
 const DIFFS = Object.keys(DIFFICULTY);
+/* 화면에 보이는 난이도 = 크기 + 단서 양 */
+const LEVELS = [
+  { name: '쉬움', n: 5, diff: '쉬움' },
+  { name: '보통', n: 7, diff: '보통' },
+  { name: '어려움', n: 10, diff: '보통' },
+  { name: '전문가', n: 12, diff: '어려움' },
+];
+const levelOf = (n, diff) => LEVELS.findIndex((L) => L.n === n && L.diff === diff);
+const levelName = (n, diff) => { const k = levelOf(n, diff); return k >= 0 ? LEVELS[k].name : `${n}×${n} ${diff}`; };
 const REVEAL_DELAY = 600;           // 정답 보기 잠금(초)
 const CELL = 100, MARGIN = 40;      // SVG 좌표 단위
 const NS = 'http://www.w3.org/2000/svg';
@@ -89,10 +98,10 @@ Stats.WIN = '완성'; Stats.REVEAL = '정답 보기'; Stats.QUIT = '포기';
 /* ───────── 게임 상태 ───────── */
 const prefs = store.get(K_PREFS, {});
 const G = {
-  size: SIZES.includes(prefs.size) ? prefs.size : 7,
-  diff: DIFFS.includes(prefs.diff) ? prefs.diff : '보통',
+  size: levelOf(prefs.size, prefs.diff) >= 0 ? prefs.size : 7,     // 예전 크기·난이도 조합이면 보통으로
+  diff: levelOf(prefs.size, prefs.diff) >= 0 ? prefs.diff : '보통',
   grid: null, clues: null, solution: null, state: [],
-  undo: [], redo: [],
+  undo: [],
   solved: false, won: false, revealed: false, overlayHidden: false, generating: false,
   acc: 0, since: null,                // 시계: 누적 ms + 진행 중 구간 시작 시각
   undoCount: 0, newBest: false, prevBest: null,
@@ -175,7 +184,7 @@ try {
 function newGame(opts = {}) {
   if (G.generating) return;
   G.generating = true;
-  G.grid = null; G.state = []; G.undo = []; G.redo = [];
+  G.grid = null; G.state = []; G.undo = [];
   G.solved = G.won = G.revealed = G.overlayHidden = false;
   G.acc = 0; G.since = null; G.hover = -1; G.undoCount = 0;
   G.challenge = null; G.daily = opts.daily || null; G.practice = false; G.hints = 0; G.hl = null;
@@ -197,7 +206,7 @@ function loadPuzzle(p, state = null, accMs = 0, undoCount = 0, meta = {}) {
   G.grid = new Grid(p.R, p.C);
   G.clues = p.clues; G.solution = p.solution;
   G.state = state ? state.slice() : new Array(G.grid.ne).fill(EMPTY);
-  G.undo = []; G.redo = [];
+  G.undo = [];
   G.solved = G.won = G.revealed = G.overlayHidden = false;
   G.generating = false;
   G.acc = accMs; G.since = null; G.undoCount = undoCount;
@@ -350,16 +359,13 @@ function renderBoard() {
 function setOn(el, sel) { [...el.children].forEach((b, i) => b.classList.toggle('on', i === sel)); }
 
 function render() {
-  setOn($('seg-size'), SIZES.indexOf(G.size));
-  setOn($('seg-diff'), DIFFS.indexOf(G.diff));
+  setOn($('seg-level'), levelOf(G.size, G.diff));
   setOn($('seg-mode'), G.mode === LINE ? 0 : 1);
   $('btn-new').disabled = G.generating;
   renderDailyButton();
 
   const playing = running();
   $('t-undo').disabled = !(playing && G.undo.length);
-  $('t-redo').disabled = !(playing && G.redo.length);
-  $('t-cross').disabled = !playing;
   $('t-hint').disabled = !playing;
   $('t-reset').disabled = !(playing && G.state.some((s) => s));
   renderReveal();
@@ -379,7 +385,7 @@ function render() {
   const showWin = G.won && !G.overlayHidden;
   $('win').hidden = !showWin;
   if (showWin) {
-    const what = G.daily ? `${dayLabel(G.daily)} 오늘의 퍼즐` : `${G.size}×${G.size} · ${G.diff}`;
+    const what = G.daily ? `${dayLabel(G.daily)} 오늘의 퍼즐` : `${levelName(G.size, G.diff)} · ${G.size}×${G.size}`;
     $('win-meta').textContent = `${what} · 기록 ${fmt(elapsed())}${G.hints ? ` · 힌트 ${G.hints}회` : ''}`;
     const b = $('win-best');
     let best, isNew = false;
@@ -411,9 +417,9 @@ function renderReveal() {
   let label = '정답 보기';
   if (playing && !ready) {
     const left = Math.ceil(REVEAL_DELAY - elapsed());
-    label = `정답 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    label = `정답 보기 (${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} 뒤에 열려요)`;
   }
-  $('reveal-label').textContent = label;
+  if ($('t-reveal').title !== label) { $('t-reveal').title = label; $('t-reveal').setAttribute('aria-label', label); }
 }
 
 let shownDay = kstToday();
@@ -435,7 +441,7 @@ function renderDailyButton() {
 /* ───────── 편집 · 되돌리기 ───────── */
 function applyBatch(batch) {
   for (const [e, , n] of batch) G.state[e] = n;
-  G.undo.push(batch); G.redo = [];
+  G.undo.push(batch);
   afterChange();
 }
 function afterChange() { checkWin(); saveGame(); render(); }
@@ -445,35 +451,13 @@ function undo() {
   const batch = G.undo.pop();
   G.undoCount++;
   for (const [e, o] of batch) G.state[e] = o;
-  G.redo.push(batch);
   saveGame(); render();
-}
-function redo() {
-  if (!running() || !G.redo.length) return;
-  const batch = G.redo.pop();
-  for (const [e, , n] of batch) G.state[e] = n;
-  G.undo.push(batch);
-  afterChange();
 }
 function resetBoard() {
   if (!running()) return;
   const batch = [];
   G.state.forEach((s, e) => { if (s !== EMPTY) batch.push([e, s, EMPTY]); });
   if (batch.length) applyBatch(batch);
-}
-function autoCross() {
-  if (!running()) return;
-  const g = G.grid, targets = new Set();
-  G.clues.forEach((k, cell) => {
-    if (k === null) return;
-    if (g.cellEdges[cell].filter((e) => G.state[e] === LINE).length === k)
-      g.cellEdges[cell].forEach((e) => { if (G.state[e] === EMPTY) targets.add(e); });
-  });
-  for (let v = 0; v < g.nvert; v++) {
-    if (g.vertEdges[v].filter((e) => G.state[e] === LINE).length === 2)
-      g.vertEdges[v].forEach((e) => { if (G.state[e] === EMPTY) targets.add(e); });
-  }
-  if (targets.size) applyBatch([...targets].map((e) => [e, EMPTY, CROSS]));
 }
 function recordResult(result, secs) {
   if (G.practice) return;
@@ -632,7 +616,6 @@ function dragSet(e) {
 function commitDrag() {
   if (drag && drag.batch.size) {
     G.undo.push([...drag.batch].map(([e, [o, n]]) => [e, o, n]));
-    G.redo = [];
     afterChange();
   }
   drag = null;
@@ -784,7 +767,7 @@ function renderShareImage(brag) {
   x.fillStyle = IMG.text; x.textBaseline = 'middle';
   x.font = `800 44px ${IMG_FONT}`;
   x.fillText('Slither Link', 60, 76);
-  const tag = G.daily ? `오늘의 퍼즐 · ${shortDay(G.daily)}` : `${n}×${n} · ${G.diff}`;
+  const tag = G.daily ? `오늘의 퍼즐 · ${shortDay(G.daily)}` : `${levelName(G.size, G.diff)} · ${n}×${n}`;
   x.font = `700 26px ${IMG_FONT}`;
   const tw = x.measureText(tag).width + 40;
   x.fillStyle = IMG.chip; roundRect(x, W - 60 - tw, 52, tw, 48, 24); x.fill();
@@ -859,7 +842,7 @@ function openShare(brag) {
   if (!G.grid || G.generating) return;
   brag = !!brag && G.won;
   const t = fmt(elapsed());
-  const sz = G.daily ? `오늘의 퍼즐(${dayLabel(G.daily)})` : `${G.size}×${G.size} ${G.diff}`;
+  const sz = G.daily ? `오늘의 퍼즐(${dayLabel(G.daily)})` : `${levelName(G.size, G.diff)}(${G.size}×${G.size})`;
   const extra = brag && G.hints ? ` (힌트 ${G.hints}회)` : '';
   const streak = brag && G.daily && !G.practice ? ` 🔥 ${stats.dailyStreaks(kstToday())[0]}일 연속!` : '';
   SH = {
@@ -1055,11 +1038,11 @@ function renderStats() {
   let html;
   if (G.statsTab === 0) {
     html = '<table class="stable"><tr><th>구분</th><th>플레이</th><th>완성률</th><th>최고</th><th>평균</th></tr>';
-    for (const n of SIZES) for (const d of DIFFS) {
+    for (const { name, n, diff: d } of LEVELS) {
       const s = stats.summary(n, d);
       const none = (v) => (v === null || v === 0 ? '<span class="none">-</span>' : v);
       html += `<tr class="${n === G.size && d === G.diff ? 'here' : ''}">
-        <td>${n}×${n}&nbsp; ${esc(d)}</td><td>${none(s.played)}</td>
+        <td>${esc(name)} <span class="none">${n}×${n}</span></td><td>${none(s.played)}</td>
         <td>${s.rate === null ? none(null) : Math.round(s.rate * 100) + '%'}</td>
         <td class="${s.best !== null ? 'best' : ''}">${s.best === null ? none(null) : fmt(s.best)}</td>
         <td>${s.avg === null ? none(null) : fmt(s.avg)}</td></tr>`;
@@ -1073,7 +1056,7 @@ function renderStats() {
       games.forEach((g, i) => {
         const cls = { '완성': 'r-완성', '포기': 'r-포기', '정답 보기': 'r-정답' }[g.result] || '';
         html += `<tr class="${i % 2 === 0 ? 'alt' : ''}"><td class="date">${esc(String(g.date || '').slice(5))}</td>
-          <td>${g.daily ? '📅 ' : ''}${esc(g.size)}×${esc(g.size)}&nbsp; ${esc(g.diff)}</td>
+          <td>${g.daily ? '📅 ' : ''}${esc(levelName(g.size, g.diff))}</td>
           <td>${fmt(g.time || 0)}${g.hints ? ` <span class="none">💡${esc(g.hints)}</span>` : ''}</td>
           <td class="${cls}">${esc(g.result)}</td></tr>`;
       });
@@ -1108,13 +1091,15 @@ function buildSeg(el, labels, onPick) {
     el.appendChild(b);
   });
 }
-buildSeg($('seg-size'), SIZES.map((n) => `${n}×${n}`), (i) => {
-  if (SIZES[i] === G.size && !G.solved) return;
-  requestNewGame(() => { G.size = SIZES[i]; }, `${SIZES[i]} × ${SIZES[i]} 크기로 바꿀까요?`);
-});
-buildSeg($('seg-diff'), DIFFS, (i) => {
-  if (DIFFS[i] === G.diff && !G.solved) return;
-  requestNewGame(() => { G.diff = DIFFS[i]; }, `난이도를 '${DIFFS[i]}'(으)로 바꿀까요?`);
+LEVELS.forEach((L) => {
+  const b = document.createElement('button');
+  b.innerHTML = `${L.name} <small>· ${L.n}×${L.n}</small>`;
+  b.title = `${L.n}×${L.n}`;
+  b.addEventListener('click', () => {
+    if (L.n === G.size && L.diff === G.diff && !G.solved && !G.daily) return;
+    requestNewGame(() => { G.size = L.n; G.diff = L.diff; }, `${L.name}(으)로 바꿀까요?`);
+  });
+  $('seg-level').appendChild(b);
 });
 $('seg-mode').querySelectorAll('button').forEach((b) =>
   b.addEventListener('click', () => { G.mode = Number(b.dataset.mode); render(); }));
@@ -1141,8 +1126,6 @@ $('btn-stats').addEventListener('click', openStats);
 $('btn-help').addEventListener('click', () => openModal('help'));
 $('btn-theme').addEventListener('click', toggleTheme);
 $('t-undo').addEventListener('click', undo);
-$('t-redo').addEventListener('click', redo);
-$('t-cross').addEventListener('click', autoCross);
 $('t-hint').addEventListener('click', useHint);
 $('btn-daily').addEventListener('click', () => requestDaily());
 $('t-reset').addEventListener('click', resetBoard);
@@ -1163,8 +1146,7 @@ document.addEventListener('keydown', (ev) => {
   if (isOpen('confirm')) { if (ev.key === 'Enter') { ev.preventDefault(); confirmOk(); } return; }
   if (modalOpen()) return;
   const mod = ev.ctrlKey || ev.metaKey;
-  if (mod && ev.code === 'KeyZ') { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
-  if (mod && ev.code === 'KeyY') { ev.preventDefault(); redo(); return; }
+  if (mod && ev.code === 'KeyZ') { ev.preventDefault(); undo(); return; }
   if (mod || ev.altKey) return;
   if (ev.code === 'KeyN') requestNewGame();
   else if (ev.code === 'KeyD') toggleTheme();
