@@ -9,7 +9,7 @@ Gemfile.lock
 _site
 
 # RubyGems
-*.gem
+*.gema
 
 # NPM dependencies
 node_modules

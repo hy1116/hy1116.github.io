@@ -157,6 +157,7 @@ pwa:
       - "/minesweeper" # games have their own service workers
       - "/slither-link"
       - "/tents"
+      - "/hashi"
       # - "/example"  # URLs match `<SITE_URL>/example/*` will not be cached by the PWA
 
 paginate: 10

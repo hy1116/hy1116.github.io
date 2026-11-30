@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Hashi · 다리 놓기</title>
+  <meta name="description" content="섬과 섬을 다리로 이어 하나로. 숫자 힌트만 보고 논리로 푸는 퍼즐, 다리 놓기">
+  <meta name="theme-color" content="#EEF1F8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="다리 놓기">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hashi · 다리 놓기">
+  <meta property="og:description" content="섬과 섬을 다리로 이어 하나로. 같이 풀어봐요!">
+  <meta property="og:image" content="https://hy1116.github.io/hashi/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://hy1116.github.io/hashi/">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      const t = JSON.parse(localStorage.getItem('hashi.prefs.v1') || '{}').theme;
+      if (t) document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <h1>Hashi</h1>
+        <span class="sub">다리 놓기</span>
+      </div>
+      <div class="icons">
+        <button class="icon-btn" id="btn-share" aria-label="이 퍼즐 공유" title="이 퍼즐 공유">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v5.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V13"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-stats" aria-label="통계" title="통계 (S)">
+          <svg viewBox="0 0 24 24" class="fill"><rect x="4" y="11" width="4" height="9" rx="2"/><rect x="10" y="4" width="4" height="16" rx="2"/><rect x="16" y="8" width="4" height="12" rx="2"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-help" aria-label="규칙" title="규칙">
+          <svg viewBox="0 0 24 24"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5"/><circle cx="12" cy="18.2" r=".6" class="dotfill"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-theme" aria-label="다크 모드 전환" title="다크 모드 (D)">
+          <svg viewBox="0 0 24 24" class="moon"><path d="M20.5 13.4A8.5 8.5 0 1 1 10.6 3.5a6.6 6.6 0 0 0 9.9 9.9z"/></svg>
+          <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="row">
+      <div class="chips">
+        <div class="chip" id="timer" title="시간">00:00</div>
+        <div class="chip br" title="놓은 다리 / 필요한 다리">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="12" r="3"/><path d="M8 10h8M8 14h8"/></svg><span id="left">0/0</span>
+        </div>
+      </div>
+      <div class="row-right">
+        <button class="btn daily" id="btn-daily" title="오늘의 퍼즐">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="daily-label">오늘의 퍼즐</span>
+        </button>
+        <button class="btn primary" id="btn-new" title="새 퍼즐 (N)" aria-label="새 퍼즐">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="txt">새 퍼즐</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="seg" id="seg-level" role="tablist" aria-label="난이도"></div>
+    </div>
+
+    <main class="board-card" id="board-card">
+      <svg id="board" aria-label="다리 놓기 퍼즐 판"></svg>
+      <div class="over" id="over" hidden>
+        <div class="over-card">
+          <div class="badge" id="over-badge">✓</div>
+          <h2 id="over-title">성공!</h2>
+          <p class="meta" id="over-meta"></p>
+          <p class="best" id="over-best"></p>
+          <p class="challenge" id="over-challenge" hidden></p>
+          <div class="over-actions">
+            <button class="btn ghost" id="btn-share-win">
+              <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4.5a2.5 2.5 0 0 0 0 5H7M17 6h2.5a2.5 2.5 0 0 1 0 5H17"/></svg>자랑하기
+            </button>
+            <button class="btn primary" id="btn-again">다음 퍼즐 →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="status-row">
+      <div class="ctl-row">
+        <button class="pill-btn" id="btn-undo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)">
+          <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
+        <button class="pill-btn" id="btn-reset" aria-label="처음부터" title="처음부터 (R)">
+          <svg viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M4.6 15a8 8 0 1 0 1.9-8.3L4 10"/></svg>
+        </button>
+        <button class="pill-btn hint-btn" id="btn-hint" aria-label="힌트" title="힌트 (H)">
+          <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>힌트<span id="hint-count"></span>
+        </button>
+        <div class="zoom-ctl" aria-label="확대">
+          <button id="zoom-out" aria-label="축소" title="축소 (-)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+          <button id="zoom-reset" aria-label="원래 크기로" title="원래 크기로 (0)"><span id="zoom-label">1.0×</span></button>
+          <button id="zoom-in" aria-label="확대" title="확대 (+)"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+        </div>
+      </div>
+      <p class="status" id="status"></p>
+    </div>
+
+    <footer class="credit">Created by hyunyoung with Claude</footer>
+  </div>
+
+  <!-- 확인 창 -->
+  <div class="modal" id="confirm" hidden>
+    <div class="modal-card small" role="dialog" aria-modal="true">
+      <h3 id="confirm-title"></h3>
+      <p id="confirm-msg"></p>
+      <div class="m-actions">
+        <button class="btn ghost" id="confirm-cancel">취소</button>
+        <button class="btn primary" id="confirm-ok">새 퍼즐</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 규칙 -->
+  <div class="modal" id="help" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="m-head"><h3 id="help-title">게임 규칙</h3><button class="icon-btn sm" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+      <ul class="rules">
+        <li>섬과 섬 사이에 <b>가로·세로 직선</b>으로 다리를 놓아요. 한 쌍 사이에는 <b>최대 두 개</b>까지.</li>
+        <li>섬의 숫자는 그 섬에 이어진 <b>다리의 개수</b>예요.</li>
+        <li>다리끼리 <b>엇갈리면 안 되고</b>, 섬을 건너뛸 수도 없어요.</li>
+        <li>마지막엔 <b>모든 섬이 하나로</b> 이어져야 해요.</li>
+        <li>모든 퍼즐은 <b>논리만으로</b> 풀 수 있고 답은 하나뿐이에요.</li>
+      </ul>
+      <h4>조작법</h4>
+      <div class="keys">
+        <div><kbd>섬에서 끌기</kbd><span>끈 방향의 섬으로 다리 놓기 (하나 → 둘 → 없음)</span></div>
+        <div><kbd>섬 탭 → 섬 탭</kbd><span>두 섬 사이에 다리 놓기</span></div>
+        <div><kbd class="touch-only">섬 사이 탭</kbd><kbd class="fine-only">섬 사이 클릭</kbd><span>다리 하나 더 (둘이면 없앰)</span></div>
+        <div><kbd class="touch-only">섬 사이 길게 누르기</kbd><kbd class="fine-only">오른쪽 클릭</kbd><span>다리 하나 빼기</span></div>
+        <div><kbd>💡 힌트</kbd><span>논리로 알 수 있는 다리 하나를 이유와 함께 놓아요 (틀린 다리가 있으면 먼저 고쳐요)</span></div>
+        <div><kbd>↺ 처음부터</kbd><span>놓은 다리를 모두 지우기 (되돌리기로 복구 가능)</span></div>
+        <div class="touch-only"><kbd>두 손가락</kbd><span>벌려서 확대 · 끌어서 이동</span></div>
+        <div class="fine-only"><kbd>휠 · + / −</kbd><span>확대 / 축소 (0: 원래대로)</span></div>
+        <div class="fine-only"><kbd>가운데 버튼 끌기</kbd><span>확대한 판 이동</span></div>
+        <div class="fine-only"><kbd>N · D · S · Ctrl+Z</kbd><span>새 퍼즐 · 다크 모드 · 통계 · 되돌리기</span></div>
+        <div class="fine-only"><kbd>H · R</kbd><span>힌트 · 처음부터</span></div>
+        <div><kbd>공유 버튼</kbd><span>친구에게 같은 퍼즐 보내기</span></div>
+        <div><kbd>📅 오늘의 퍼즐</kbd><span>매일 모두에게 같은 퍼즐 · 연속 기록</span></div>
+      </div>
+      <p class="note">다리 수를 다 채운 섬은 초록색, 넘친 섬은 빨간색이 돼요. 다 채웠는데 나머지와 떨어진 무리도 빨갛게 표시돼요. 힌트를 쓴 판은 최고 기록에 들어가지 않아요.</p>
+    </div>
+  </div>
+
+  <!-- 통계 -->
+  <div class="modal" id="stats" hidden>
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <div class="m-head"><h3 id="stats-title">통계</h3><button class="icon-btn sm" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+      <div class="daily-box" id="stat-daily"></div>
+      <div class="tiles" id="stat-tiles"></div>
+      <div class="seg tabs" id="seg-stab">
+        <button data-tab="0" class="on">난이도별</button>
+        <button data-tab="1">최근 기록</button>
+      </div>
+      <div id="stat-body"></div>
+      <div class="m-foot">
+        <button class="btn ghost sm" id="btn-clear-stats">기록 초기화</button>
+        <span class="hint">이 기기의 브라우저에 저장돼요</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공유 / 자랑하기 -->
+  <div class="modal" id="share" hidden>
+    <div class="modal-card share-card" role="dialog" aria-modal="true" aria-labelledby="share-title">
+      <div class="m-head"><h3 id="share-title">공유하기</h3><button class="icon-btn sm" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+      <img class="share-preview" id="share-preview" alt="공유 이미지 미리보기">
+      <p class="share-msg" id="share-msg"></p>
+      <div class="share-opts">
+        <button class="share-opt" id="share-kakao">
+          <span class="so-icon kakao"><svg viewBox="0 0 24 24" class="fill"><path d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.77 5 4.43 6.33l-.9 3.3c-.08.3.26.54.52.37l3.93-2.6c.5.07 1 .1 1.52.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg></span>
+          <span>카카오톡</span>
+        </button>
+        <button class="share-opt" id="share-copy">
+          <span class="so-icon"><svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></span>
+          <span>링크 복사</span>
+        </button>
+        <button class="share-opt" id="share-more">
+          <span class="so-icon"><svg viewBox="0 0 24 24" class="fill"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+          <span>다른 앱</span>
+        </button>
+        <button class="share-opt" id="share-save">
+          <span class="so-icon"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg></span>
+          <span>이미지 저장</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
