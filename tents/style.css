@@ -151,7 +151,7 @@ button svg, .chip svg { width: 18px; height: 18px; fill: none; stroke: currentCo
   background: var(--card); border-radius: 20px; box-shadow: var(--shadow);
   transition: background-color .25s;
 }
-@media (pointer: fine) { .board-card { width: min(100%, calc((100dvh - 290px) * var(--ar))); } }
+@media (pointer: fine) { .board-card { width: min(100%, calc((100dvh - 334px) * var(--ar))); } }
 #board { width: 100%; height: 100%; touch-action: none; border-radius: 20px; overflow: hidden; }
 #board .t { fill: var(--tile); transition: fill .12s; }
 #board .c.hover .t { fill: var(--tile-hover); }

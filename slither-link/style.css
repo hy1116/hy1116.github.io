@@ -144,14 +144,14 @@ button svg.fill { fill: currentColor; stroke: none; }
 /* ───────── 보드 ───────── */
 .board-card {
   position: relative; align-self: center;
-  width: min(100%, calc(100dvh - 330px)); min-width: 260px; aspect-ratio: 1;
+  width: min(100%, calc(100dvh - 300px)); min-width: 260px; aspect-ratio: 1;
   background: var(--card); border-radius: 22px; box-shadow: var(--shadow);
   transition: background-color .25s;
 }
 #board { width: 100%; height: 100%; touch-action: none; opacity: 1; transition: opacity .25s;
   border-radius: 22px; overflow: hidden; }
 /* 확대 버튼 (− 1.0× +) */
-.ctl-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ctl-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .zoom-ctl { display: flex; align-items: center; background: var(--chip); border-radius: 999px; padding: 3px; gap: 2px; }
 .zoom-ctl button { height: 30px; min-width: 34px; border: 0; border-radius: 999px; background: transparent;
   display: grid; place-items: center; color: var(--text); transition: background .15s, color .15s; }
@@ -218,16 +218,16 @@ button svg.fill { fill: currentColor; stroke: none; }
 .status.challenge { color: var(--accent); font-weight: 600; }
 .seg.mode { flex: none; width: 170px; }
 
-.toolbar { display: flex; justify-content: center; gap: 10px; }
-.tool {
-  width: 56px; height: 42px; border: 1px solid var(--border); background: var(--card); border-radius: 999px;
-  display: grid; place-items: center; transition: background .15s, transform .1s, color .15s;
-}
-.tool svg { width: 20px; height: 20px; }
-.tool:active:not(:disabled) { transform: scale(.95); }
-.tool:disabled { color: var(--muted); }
-@media (hover: hover) { .tool:hover:not(:disabled) { background: var(--chip); } }
-.credit { text-align: center; font-size: 11px; color: var(--muted); padding-top: 2px; }
+.pill-btn { height: 36px; min-width: 44px; border: 0; border-radius: 999px; background: var(--chip); color: var(--text);
+  display: grid; place-items: center; transition: background .15s, transform .1s; }
+.pill-btn svg { width: 17px; height: 17px; }
+.pill-btn:disabled { color: var(--muted); }
+.pill-btn.hint-btn { grid-auto-flow: column; gap: 5px; padding: 0 14px 0 12px; font-size: 13.5px; font-weight: 700; }
+#hint-count:not(:empty) { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px;
+  display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.pill-btn:not(:disabled):active { transform: scale(.94); }
+@media (hover: hover) { .pill-btn:not(:disabled):hover { background: var(--chip-hover); } }
+.credit { text-align: center; font-size: 11px; color: var(--muted); padding-top: 2px; margin-top: auto; }
 
 /* ───────── 모달 ───────── */
 .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
@@ -350,5 +350,5 @@ kbd { font: inherit; font-size: 12px; color: var(--text); background: var(--chip
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-/* 마우스 기기: 확대 버튼 줄이 새로 생긴 만큼 판 높이 여유 */
-@media (pointer: fine) { .board-card { width: min(100%, calc(100dvh - 374px)); } }
+/* 마우스 기기: 판 높이 여유 (조작 버튼 줄 + 확대 줄) */
+@media (pointer: fine) { .board-card { width: min(100%, calc(100dvh - 334px)); } }

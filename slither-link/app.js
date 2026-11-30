@@ -367,6 +367,7 @@ function render() {
   const playing = running();
   $('t-undo').disabled = !(playing && G.undo.length);
   $('t-hint').disabled = !playing;
+  $('hint-count').textContent = G.hints ? G.hints : '';
   $('t-reset').disabled = !(playing && G.state.some((s) => s));
   renderReveal();
 

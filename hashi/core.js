@@ -12,6 +12,7 @@ const LEVELS = {
   '쉬움': { R: 7, C: 7, K: 11, deep: 0 },      // 기본 규칙만으로 풀림
   '보통': { R: 9, C: 9, K: 18, deep: 1 },      // 가끔 '이렇게 두면 모순' 추론이 필요
   '어려움': { R: 11, C: 11, K: 27, deep: 2 },  // 그런 추론이 여러 번 필요
+  '전문가': { R: 13, C: 13, K: 30, deep: 2, want: 5 },   // 그런 추론이 아주 많이 필요
 };
 
 /* 값 집합: 비트 1=0개, 2=1개, 4=2개 가능 */
@@ -221,7 +222,7 @@ function groups(S, cnt) {
 /* 퍼즐 만들기: 섬 하나에서 시작해 다리를 뻗어 새 섬을 하나씩 붙이고(→ 항상 다 이어짐),
  * 가끔 이미 보이는 섬끼리도 다리를 놓아 고리를 만든다. 다리 수로 숫자를 정한 뒤
  * 난이도에 맞는 추론만으로 끝까지 풀리는 퍼즐이 나올 때까지 다시 만든다. */
-function generatePuzzle(R, C, K, deep, rand = Math.random, maxTries = 3000) {
+function generatePuzzle(R, C, K, deep, rand = Math.random, maxTries = 3000, want = null) {
   const n = R * C, ri = (k) => Math.floor(rand() * k);
   const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
   let best = null;
@@ -271,7 +272,7 @@ function generatePuzzle(R, C, K, deep, rand = Math.random, maxTries = 3000) {
     const P = { R, C, num: nums };
     const res = solve(P, deep);
     if (!res.solved) continue;
-    const wantDeep = deep >= 2 ? 3 : deep;
+    const wantDeep = want ?? (deep >= 2 ? 3 : deep);
     const out = { R, C, num: Array.from(nums), solution: Array.from(res.m, lo), tries, deepUsed: res.deepUsed };
     if (res.deepUsed >= wantDeep) return out;
     if (!best || res.deepUsed > best.deepUsed) best = out;    // 어려운 조건을 못 채우면 가장 어려운 것
@@ -298,7 +299,7 @@ function seedRandom(seed) {
 
 function levelPuzzle(level, seed = null) {
   const L = LEVELS[level];
-  return generatePuzzle(L.R, L.C, L.K, L.deep, seed ? seedRandom(seed) : Math.random);
+  return generatePuzzle(L.R, L.C, L.K, L.deep, seed ? seedRandom(seed) : Math.random, 3000, L.want);
 }
 
 /* ───────── 공유 링크용 퍼즐 코드 ─────────
